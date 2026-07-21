@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DANCING WITH DEVILS FOREVER</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0ede6;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Mono', monospace;
+            cursor: crosshair;
+        }
+
+        .scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 메인 이미지 */
+        .main-image {
+            position: relative;
+            z-index: 10;
+            width: min(70vw, 70vh);
+            height: min(70vw, 70vh);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: contrast(1.1);
+            animation: glitch 8s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(0.5deg); }
+            50% { transform: translateY(-5px) rotate(-0.5deg); }
+            75% { transform: translateY(-20px) rotate(0.3deg); }
+        }
+
+        @keyframes glitch {
+            0%, 92%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+            93% { clip-path: inset(20% 0 40% 0); transform: translate(-5px, 2px); }
+            94% { clip-path: inset(60% 0 10% 0); transform: translate(5px, -2px); }
+            95% { clip-path: inset(40% 0 30% 0); transform: translate(-3px, 1px); }
+            96% { clip-path: inset(0 0 0 0); transform: translate(0); }
+        }
+
+        /* 배경 텍스트 반복 */
+        .bg-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.04;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            animation: scrollText 20s linear infinite;
+        }
+
+        .bg-text span {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #1a237e;
+            white-space: nowrap;
+            padding: 0.5rem 2rem;
+            text-transform: uppercase;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 마우스 따라다니는 파티클 */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #1a237e;
+            pointer-events: none;
+            z-index: 5;
+            animation: particleFade 1.5s ease-out forwards;
+        }
+
+        @keyframes particleFade {
+            0% { opacity: 1; transform: scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+        }
+
+        /* 스캔 라인 효과 */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.02) 0px,
+                rgba(0, 0, 0, 0.02) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
+
+        /* 코너 텍스트 */
+        .corner-text {
+            position: fixed;
+            font-size: 0.75rem;
+            color: #1a237e;
+            opacity: 0.6;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            z-index: 20;
+        }
+
+        .corner-text.top-left {
+            top: 2rem;
+            left: 2rem;
+            animation: blink 3s ease-in-out infinite;
+        }
+
+        .corner-text.top-right {
+            top: 2rem;
+            right: 2rem;
+            animation: blink 3s ease-in-out infinite 0.5s;
+        }
+
+        .corner-text.bottom-left {
+            bottom: 2rem;
+            left: 2rem;
+            animation: blink 3s ease-in-out infinite 1s;
+        }
+
+        .corner-text.bottom-right {
+            bottom: 2rem;
+            right: 2rem;
+            animation: blink 3s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { opacity: 0.6; }
+            95% { opacity: 0; }
+        }
+
+        /* 펄스 링 */
+        .pulse-ring {
+            position: absolute;
+            border: 2px solid #1a237e;
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 3;
+            animation: pulse 4s ease-out infinite;
+        }
+
+        .pulse-ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+        .pulse-ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 1s; }
+        .pulse-ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 2s; }
+        .pulse-ring:nth-child(4) { width: 900px; height: 900px; animation-delay: 3s; }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(1.2); }
+        }
+
+        /* 노이즈 오버레이 */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            opacity: 0.03;
+            animation: noiseAnim 0.2s steps(4) infinite;
+        }
+
+        @keyframes noiseAnim {
+            0% { background-position: 0 0; }
+            25% { background-position: 50% 50%; }
+            50% { background-position: 100% 0; }
+            75% { background-position: 0 100%; }
+            100% { background-position: 50% 50%; }
+        }
+
+        /* 클릭 이펙트 */
+        .click-burst {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 3px solid #1a237e;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+            animation: burst 0.8s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% { opacity: 1; transform: scale(0); }
+            100% { opacity: 0; transform: scale(3); }
+        }
+
+        /* 마우스 호버 시 이미지 반응 */
+        .main-image:hover img {
+            filter: contrast(1.3) hue-rotate(10deg);
+            transition: filter 0.3s;
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 768px) {
+            .main-image {
+                width: 85vw;
+                height: 85vw;
+            }
+            .corner-text {
+                font-size: 0.6rem;
+            }
+            .bg-text span {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <!-- 배경 반복 텍스트 -->
+        <div class="bg-text" aria-hidden="true">
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
+        </div>
+
+        <!-- 펄스 링 -->
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+
+        <!-- 메인 이미지 -->
+        <div class="main-image">
+            <img src="dance_01.jpg" alt="Dancing With Devils Forever - Pixel art poster">
+        </div>
+    </div>
+
+    <!-- 코너 텍스트 -->
+    <div class="corner-text top-left">DANCING</div>
+    <div class="corner-text top-right">WITH DEVILS</div>
+    <div class="corner-text bottom-left">FOREVER</div>
+    <div class="corner-text bottom-right">2026</div>
+
+    <!-- 스캔라인 오버레이 -->
+    <div class="scanlines"></div>
+
+    <!-- 노이즈 오버레이 -->
+    <div class="noise"></div>
+
+    <script>
+        // 마우스 파티클 효과
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.85) {
+                createParticle(e.clientX, e.clientY);
+            }
+        });
+
+        function createParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 10 + 4;
+            const shapes = ['50%', '0%'];
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.borderRadius = shapes[Math.floor(Math.random() * shapes.length)];
+            particle.style.left = (x + (Math.random() - 0.5) * 30) + 'px';
+            particle.style.top = (y + (Math.random() - 0.5) * 30) + 'px';
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 1500);
+        }
+
+        // 클릭 이펙트
+        document.addEventListener('click', (e) => {
+            const burst = document.createElement('div');
+            burst.className = 'click-burst';
+            burst.style.left = (e.clientX - 50) + 'px';
+            burst.style.top = (e.clientY - 50) + 'px';
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 800);
+        });
+
+        // 노이즈 생성
+        const noise = document.querySelector('.noise');
+        const canvas = document.createElement('canvas');
+        canvas.width = 200;
+        canvas.height = 200;
+        const ctx = canvas.getContext('2d');
+
+        function generateNoise() {
+            const imageData = ctx.createImageData(200, 200);
+            for (let i = 0; i < imageData.data.length; i += 4) {
+                const val = Math.random() * 255;
+                imageData.data[i] = val;
+                imageData.data[i + 1] = val;
+                imageData.data[i + 2] = val;
+                imageData.data[i + 3] = 255;
+            }
+            ctx.putImageData(imageData, 0, 0);
+            noise.style.backgroundImage = `url(${canvas.toDataURL()})`;
+        }
+        generateNoise();
+
+        // 이미지 패럴랙스 효과
+        const mainImage = document.querySelector('.main-image');
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            mainImage.style.transform = `translate(${x}px, ${y}px)`;
+        });
+    </script>
+</body>
+</html>
