@@ -33,21 +33,42 @@
             justify-content: center;
         }
 
-        /* 메인 이미지 */
+        /* 배경 움직이는 그리드 */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background-image:
+                linear-gradient(rgba(26, 35, 126, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(26, 35, 126, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 8s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+
+        /* 메인 이미지 - 투명 배경 */
         .main-image {
             position: relative;
             z-index: 10;
             width: min(70vw, 70vh);
             height: min(70vw, 70vh);
             animation: float 6s ease-in-out infinite;
+            mix-blend-mode: multiply;
         }
 
         .main-image img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: contrast(1.1);
             animation: glitch 8s infinite;
+            filter: drop-shadow(0 0 30px rgba(26, 35, 126, 0.2));
         }
 
         @keyframes float {
@@ -65,23 +86,24 @@
             96% { clip-path: inset(0 0 0 0); transform: translate(0); }
         }
 
-        /* 배경 텍스트 반복 */
+        /* 배경 텍스트 반복 - 이미지 뒤에서 흐름 */
         .bg-text {
             position: absolute;
             top: 0;
             left: 0;
             width: 200%;
             height: 100%;
-            z-index: 1;
-            opacity: 0.04;
+            z-index: 5;
+            opacity: 0.12;
             display: flex;
             flex-wrap: wrap;
             align-content: center;
-            animation: scrollText 20s linear infinite;
+            animation: scrollText 15s linear infinite;
+            pointer-events: none;
         }
 
         .bg-text span {
-            font-size: 4rem;
+            font-size: 5rem;
             font-weight: 700;
             color: #1a237e;
             white-space: nowrap;
@@ -94,20 +116,48 @@
             100% { transform: translateX(-50%); }
         }
 
+        /* 두 번째 텍스트 레이어 - 반대 방향 */
+        .bg-text-reverse {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            z-index: 15;
+            opacity: 0.06;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            animation: scrollTextReverse 20s linear infinite;
+            pointer-events: none;
+        }
+
+        .bg-text-reverse span {
+            font-size: 8rem;
+            font-weight: 700;
+            color: #1a237e;
+            white-space: nowrap;
+            padding: 1rem 3rem;
+            text-transform: uppercase;
+        }
+
+        @keyframes scrollTextReverse {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+
         /* 마우스 따라다니는 파티클 */
         .particle {
             position: absolute;
-            width: 8px;
-            height: 8px;
             background: #1a237e;
             pointer-events: none;
-            z-index: 5;
-            animation: particleFade 1.5s ease-out forwards;
+            z-index: 20;
+            animation: particleFade 2s ease-out forwards;
         }
 
         @keyframes particleFade {
-            0% { opacity: 1; transform: scale(1) rotate(0deg); }
-            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+            0% { opacity: 0.8; transform: scale(1) rotate(0deg) translateY(0); }
+            100% { opacity: 0; transform: scale(0) rotate(720deg) translateY(-50px); }
         }
 
         /* 스캔 라인 효과 */
@@ -121,8 +171,8 @@
             z-index: 100;
             background: repeating-linear-gradient(
                 0deg,
-                rgba(0, 0, 0, 0.02) 0px,
-                rgba(0, 0, 0, 0.02) 1px,
+                rgba(0, 0, 0, 0.015) 0px,
+                rgba(0, 0, 0, 0.015) 1px,
                 transparent 1px,
                 transparent 3px
             );
@@ -168,7 +218,7 @@
             95% { opacity: 0; }
         }
 
-        /* 펄스 링 */
+        /* 펄스 링 - 이미지 뒤에서 보임 */
         .pulse-ring {
             position: absolute;
             border: 2px solid #1a237e;
@@ -186,6 +236,61 @@
         @keyframes pulse {
             0% { opacity: 0.3; transform: scale(0.5); }
             100% { opacity: 0; transform: scale(1.2); }
+        }
+
+        /* 움직이는 도형들 - 이미지 뒤로 비침 */
+        .floating-shape {
+            position: absolute;
+            z-index: 4;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .shape-circle {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #1a237e;
+            border-radius: 50%;
+            animation: orbitA 12s linear infinite;
+        }
+
+        .shape-square {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #1a237e;
+            animation: orbitB 16s linear infinite;
+        }
+
+        .shape-diamond {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #1a237e;
+            transform: rotate(45deg);
+            animation: orbitC 10s linear infinite;
+        }
+
+        @keyframes orbitA {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, -80px) rotate(90deg); }
+            50% { transform: translate(-50px, -150px) rotate(180deg); }
+            75% { transform: translate(-120px, -30px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        @keyframes orbitB {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-120px, 60px) rotate(90deg); }
+            50% { transform: translate(80px, 120px) rotate(180deg); }
+            75% { transform: translate(150px, -40px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        @keyframes orbitC {
+            0% { transform: translate(0, 0) rotate(45deg); }
+            25% { transform: translate(60px, 100px) rotate(135deg); }
+            50% { transform: translate(-100px, 50px) rotate(225deg); }
+            75% { transform: translate(-60px, -80px) rotate(315deg); }
+            100% { transform: translate(0, 0) rotate(405deg); }
         }
 
         /* 노이즈 오버레이 */
@@ -226,9 +331,25 @@
             100% { opacity: 0; transform: scale(3); }
         }
 
+        /* 트레일 라인 */
+        .trail-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #1a237e, transparent);
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0.3;
+            animation: trailFade 2s ease-out forwards;
+        }
+
+        @keyframes trailFade {
+            0% { opacity: 0.3; transform: scaleX(1); }
+            100% { opacity: 0; transform: scaleX(0); }
+        }
+
         /* 마우스 호버 시 이미지 반응 */
         .main-image:hover img {
-            filter: contrast(1.3) hue-rotate(10deg);
+            filter: drop-shadow(0 0 50px rgba(26, 35, 126, 0.4)) contrast(1.2);
             transition: filter 0.3s;
         }
 
@@ -242,17 +363,21 @@
                 font-size: 0.6rem;
             }
             .bg-text span {
-                font-size: 2rem;
+                font-size: 3rem;
+            }
+            .bg-text-reverse span {
+                font-size: 5rem;
             }
         }
     </style>
 </head>
 <body>
     <div class="scene">
-        <!-- 배경 반복 텍스트 -->
+        <!-- 움직이는 그리드 배경 -->
+        <div class="grid-bg"></div>
+
+        <!-- 배경 반복 텍스트 - 이미지 뒤 -->
         <div class="bg-text" aria-hidden="true">
-            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
-            <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
             <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
             <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
             <span>DANCING </span><span>WITH DEVILS </span><span>FOREVER </span>
@@ -267,9 +392,22 @@
         <div class="pulse-ring"></div>
         <div class="pulse-ring"></div>
 
-        <!-- 메인 이미지 -->
+        <!-- 떠다니는 도형들 -->
+        <div class="floating-shape shape-circle" style="top: 20%; left: 15%;"></div>
+        <div class="floating-shape shape-square" style="top: 60%; right: 20%;"></div>
+        <div class="floating-shape shape-diamond" style="bottom: 25%; left: 25%;"></div>
+        <div class="floating-shape shape-circle" style="top: 30%; right: 10%; width: 80px; height: 80px;"></div>
+        <div class="floating-shape shape-square" style="bottom: 15%; right: 35%; width: 50px; height: 50px;"></div>
+
+        <!-- 메인 이미지 (투명 배경 PNG) -->
         <div class="main-image">
-            <img src="dance_01.jpg" alt="Dancing With Devils Forever - Pixel art poster">
+            <img src="dance_01.png" alt="Dancing With Devils Forever - Pixel art poster">
+        </div>
+
+        <!-- 이미지 위로 흐르는 텍스트 -->
+        <div class="bg-text-reverse" aria-hidden="true">
+            <span>DANCE </span><span>DANCE </span><span>DANCE </span>
+            <span>DANCE </span><span>DANCE </span><span>DANCE </span>
         </div>
     </div>
 
@@ -287,34 +425,43 @@
 
     <script>
         // 마우스 파티클 효과
+        let lastParticleTime = 0;
         document.addEventListener('mousemove', (e) => {
-            if (Math.random() > 0.85) {
+            const now = Date.now();
+            if (now - lastParticleTime > 50) {
                 createParticle(e.clientX, e.clientY);
+                lastParticleTime = now;
             }
         });
 
         function createParticle(x, y) {
             const particle = document.createElement('div');
             particle.className = 'particle';
-            const size = Math.random() * 10 + 4;
-            const shapes = ['50%', '0%'];
+            const size = Math.random() * 12 + 4;
+            const isCircle = Math.random() > 0.5;
             particle.style.width = size + 'px';
             particle.style.height = size + 'px';
-            particle.style.borderRadius = shapes[Math.floor(Math.random() * shapes.length)];
-            particle.style.left = (x + (Math.random() - 0.5) * 30) + 'px';
-            particle.style.top = (y + (Math.random() - 0.5) * 30) + 'px';
+            particle.style.borderRadius = isCircle ? '50%' : '0';
+            particle.style.left = (x + (Math.random() - 0.5) * 40) + 'px';
+            particle.style.top = (y + (Math.random() - 0.5) * 40) + 'px';
             document.body.appendChild(particle);
-            setTimeout(() => particle.remove(), 1500);
+            setTimeout(() => particle.remove(), 2000);
         }
 
         // 클릭 이펙트
         document.addEventListener('click', (e) => {
+            // 버스트 링
             const burst = document.createElement('div');
             burst.className = 'click-burst';
             burst.style.left = (e.clientX - 50) + 'px';
             burst.style.top = (e.clientY - 50) + 'px';
             document.body.appendChild(burst);
             setTimeout(() => burst.remove(), 800);
+
+            // 여러 파티클 폭발
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => createParticle(e.clientX, e.clientY), i * 30);
+            }
         });
 
         // 노이즈 생성
@@ -341,9 +488,22 @@
         // 이미지 패럴랙스 효과
         const mainImage = document.querySelector('.main-image');
         document.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 20;
-            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            const x = (e.clientX / window.innerWidth - 0.5) * 25;
+            const y = (e.clientY / window.innerHeight - 0.5) * 25;
             mainImage.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        // 터치 지원 (모바일)
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            createParticle(touch.clientX, touch.clientY);
+        });
+
+        document.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createParticle(touch.clientX, touch.clientY), i * 40);
+            }
         });
     </script>
 </body>
