@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>행성 자판기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #030008;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: falling linear infinite;
+        }
+
+        @keyframes falling {
+            0% { transform: translateY(-10px); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0.3; }
+        }
+
+        /* Vending Machine */
+        .vending-machine-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .vending-machine-container.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .vending-title {
+            font-size: 2rem;
+            color: rgba(255, 200, 230, 0.9);
+            text-shadow: 0 0 20px rgba(255, 100, 150, 0.4), 0 0 60px rgba(255, 80, 130, 0.15);
+            margin-bottom: 20px;
+            letter-spacing: 6px;
+            font-weight: 300;
+        }
+
+        .vending-machine {
+            width: 480px;
+            height: 620px;
+            background: rgba(15, 8, 30, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 150, 200, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 200, 255, 0.1), 0 0 40px rgba(255, 100, 150, 0.1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+        }
+
+        .vending-machine:hover {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 200, 255, 0.15), 0 0 60px rgba(255, 100, 150, 0.15);
+        }
+
+        .vending-machine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 150, 180, 0.6), rgba(255, 200, 100, 0.4), rgba(150, 200, 255, 0.4), transparent);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .display-window {
+            width: 100%;
+            height: 160px;
+            background: rgba(5, 2, 15, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 150, 200, 0.15);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display-text {
+            color: rgba(255, 200, 230, 0.9);
+            font-size: 1.1rem;
+            text-align: center;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 5px rgba(255, 150, 180, 0.3); }
+            100% { text-shadow: 0 0 20px rgba(255, 150, 180, 0.6), 0 0 40px rgba(255, 100, 150, 0.2); }
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 12px;
+            flex: 1;
+        }
+
+        .planet-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(20, 10, 40, 0.5);
+            border: 1px solid rgba(255, 150, 200, 0.15);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .planet-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 150, 180, 0.1), transparent, rgba(255, 200, 100, 0.05), transparent);
+            animation: holographicSpin 6s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .planet-btn:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes holographicSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .planet-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: rgba(255, 150, 180, 0.4);
+            box-shadow: 0 10px 30px rgba(255, 100, 150, 0.2), 0 0 15px rgba(255, 150, 180, 0.1);
+        }
+
+        .planet-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .planet-icon {
+            width: 54px;
+            height: 54px;
+            position: relative;
+            border-radius: 50%;
+            overflow: hidden;
+            background-image: url('ef94706c95a6804e56be22cda9b0d395.jpg');
+            background-size: 300% 450%;
+            border: 1.5px solid rgba(255, 180, 220, 0.3);
+            box-shadow: 0 0 12px rgba(255, 100, 150, 0.2);
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+
+        .planet-btn:hover .planet-icon {
+            box-shadow: 0 0 20px rgba(255, 100, 150, 0.5), 0 0 40px rgba(255, 150, 200, 0.2);
+            transform: scale(1.08);
+        }
+
+        /* Sprite positions for each planet from the reference image */
+        .mercury-icon { background-position: 100% 0%; background-size: 280% 380%; }
+        .venus-icon { background-position: 50% 30%; background-size: 250% 350%; }
+        .earth-icon { background-position: 5% 30%; background-size: 280% 380%; }
+        .mars-icon { background-position: 95% 95%; background-size: 280% 380%; }
+        .jupiter-icon { background-position: 5% 0%; background-size: 250% 350%; }
+        .saturn-icon { background-position: 50% 2%; background-size: 350% 450%; border-radius: 30%; }
+        .uranus-icon { background-position: 50% 65%; background-size: 300% 400%; }
+        .neptune-icon { background-position: 95% 55%; background-size: 270% 370%; }
+
+        .planet-btn-label {
+            color: rgba(255, 210, 240, 0.85);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        .planet-btn:hover .planet-btn-label {
+            color: rgba(255, 220, 245, 1);
+            text-shadow: 0 0 8px rgba(255, 150, 200, 0.5);
+        }
+
+        /* Dispense animation */
+        .dispense-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            background: radial-gradient(ellipse at center, rgba(10,5,25,0.92) 0%, rgba(3,1,10,0.97) 100%);
+        }
+
+        .dispense-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Planet large versions - now rendered as SVG in JS */
+        .dispensed-planet {
+            width: 220px;
+            height: 220px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s;
+            animation: float 3s ease-in-out infinite, planetEntry 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 30px rgba(255, 120, 160, 0.5)) drop-shadow(0 0 60px rgba(255, 180, 100, 0.2));
+        }
+
+        .dispensed-planet svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        @keyframes planetEntry {
+            0% { transform: scale(0) translateY(100px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .dispensed-planet:hover {
+            filter: drop-shadow(0 0 50px rgba(255, 120, 160, 0.8)) drop-shadow(0 0 80px rgba(255, 200, 100, 0.3));
+            transform: scale(1.05);
+        }
+
+        .click-instruction {
+            color: rgba(255, 200, 230, 0.9);
+            font-size: 1.2rem;
+            margin-top: 30px;
+            animation: pulse 1.5s infinite;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Warp / sucked in animation */
+        .warp-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .warp-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .warp-tunnel {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: warpIn 1.5s forwards;
+        }
+
+        @keyframes warpIn {
+            0% { background: transparent; }
+            20% { background: radial-gradient(circle, rgba(255,180,200,0.6) 0%, transparent 30%); }
+            50% { background: radial-gradient(circle, rgba(255,200,150,0.9) 0%, rgba(255,100,150,0.4) 40%, transparent 70%); }
+            100% { background: radial-gradient(circle, white 0%, rgba(255,200,230,1) 50%, white 100%); }
+        }
+
+        /* Travel slideshow */
+        .travel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .travel-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .slideshow-container {
+            width: 100%;
+            height: 70vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-track {
+            display: flex;
+            height: 100%;
+            animation: slideScroll 5s linear forwards;
+        }
+
+        @keyframes slideScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .slide.active-slide {
+            opacity: 1;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .travel-end {
+            color: rgba(255, 200, 230, 0.9);
+            font-size: 2.2rem;
+            margin-top: 30px;
+            opacity: 0;
+            letter-spacing: 8px;
+            font-weight: 300;
+            text-shadow: 0 0 30px rgba(255, 120, 160, 0.5);
+            transition: opacity 0.5s;
+        }
+
+        .travel-end.visible {
+            opacity: 1;
+        }
+
+        .back-btn {
+            margin-top: 20px;
+            padding: 14px 40px;
+            background: rgba(255, 120, 160, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 150, 180, 0.3);
+            border-radius: 30px;
+            color: rgba(255, 210, 230, 0.9);
+            font-size: 1rem;
+            font-weight: 400;
+            cursor: pointer;
+            letter-spacing: 3px;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.2s, box-shadow 0.3s;
+        }
+
+        .back-btn.visible {
+            opacity: 1;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 30px rgba(255, 100, 150, 0.3);
+            background: rgba(255, 120, 160, 0.25);
+        }
+
+        /* Planet large versions rendered via JS SVG */
+
+        /* Slot output area */
+        .slot-output {
+            width: 60%;
+            height: 50px;
+            background: rgba(5, 2, 15, 0.5);
+            border-radius: 0 0 16px 16px;
+            border: 1px solid rgba(255, 150, 200, 0.1);
+            border-top: none;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-output::after {
+            content: '▼ 행성 출구 ▼';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 180, 220, 0.3);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars (falling) -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Vending Machine -->
+    <div class="vending-machine-container" id="vendingMachine">
+        <h1 class="vending-title">🪐 행성 자판기</h1>
+        <div class="vending-machine">
+            <div class="display-window">
+                <p class="display-text">행성을 선택하세요</p>
+            </div>
+            <div class="buttons-grid">
+                <button class="planet-btn" data-planet="mercury" onclick="dispensePlanet('mercury')">
+                    <div class="planet-icon mercury-icon"></div>
+                    <span class="planet-btn-label">수성</span>
+                </button>
+                <button class="planet-btn" data-planet="venus" onclick="dispensePlanet('venus')">
+                    <div class="planet-icon venus-icon"></div>
+                    <span class="planet-btn-label">금성</span>
+                </button>
+                <button class="planet-btn" data-planet="earth" onclick="dispensePlanet('earth')">
+                    <div class="planet-icon earth-icon"></div>
+                    <span class="planet-btn-label">지구</span>
+                </button>
+                <button class="planet-btn" data-planet="mars" onclick="dispensePlanet('mars')">
+                    <div class="planet-icon mars-icon"></div>
+                    <span class="planet-btn-label">화성</span>
+                </button>
+                <button class="planet-btn" data-planet="jupiter" onclick="dispensePlanet('jupiter')">
+                    <div class="planet-icon jupiter-icon"></div>
+                    <span class="planet-btn-label">목성</span>
+                </button>
+                <button class="planet-btn" data-planet="saturn" onclick="dispensePlanet('saturn')">
+                    <div class="planet-icon saturn-icon"></div>
+                    <span class="planet-btn-label">토성</span>
+                </button>
+                <button class="planet-btn" data-planet="uranus" onclick="dispensePlanet('uranus')">
+                    <div class="planet-icon uranus-icon"></div>
+                    <span class="planet-btn-label">천왕성</span>
+                </button>
+                <button class="planet-btn" data-planet="neptune" onclick="dispensePlanet('neptune')">
+                    <div class="planet-icon neptune-icon"></div>
+                    <span class="planet-btn-label">해왕성</span>
+                </button>
+            </div>
+        </div>
+        <div class="slot-output"></div>
+    </div>
+
+    <!-- Dispense overlay (planet closeup) -->
+    <div class="dispense-overlay" id="dispenseOverlay">
+        <div class="dispensed-planet" id="dispensedPlanet"></div>
+        <p class="click-instruction">👆 행성을 클릭하세요!</p>
+    </div>
+
+    <!-- Warp overlay -->
+    <div class="warp-overlay" id="warpOverlay">
+        <div class="warp-tunnel"></div>
+    </div>
+
+    <!-- Travel slideshow -->
+    <div class="travel-overlay" id="travelOverlay">
+        <div class="slideshow-container" id="slideshowContainer"></div>
+        <p class="travel-end" id="travelEnd">🚀 행성 여행 끝! 🚀</p>
+        <button class="back-btn" id="backBtn" onclick="goBack()">돌아가기</button>
+    </div>
+
+    <script>
+        // Generate continuously falling stars
+        const starsEl = document.getElementById('stars');
+        const starColors = ['rgba(255,255,255,0.9)', 'rgba(255,200,220,0.7)', 'rgba(255,220,150,0.6)', 'rgba(200,180,255,0.6)'];
+
+        function createFallingStar() {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = '-5px';
+            const size = Math.random() * 2.5 + 0.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.background = starColors[Math.floor(Math.random() * starColors.length)];
+            const duration = 3 + Math.random() * 5;
+            star.style.animationDuration = duration + 's';
+            star.style.opacity = 0.4 + Math.random() * 0.6;
+            starsEl.appendChild(star);
+            setTimeout(() => star.remove(), duration * 1000);
+        }
+
+        // Initial batch
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            const size = Math.random() * 2.5 + 0.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.background = starColors[Math.floor(Math.random() * starColors.length)];
+            const duration = 3 + Math.random() * 5;
+            star.style.animationDuration = duration + 's';
+            star.style.animationDelay = -(Math.random() * duration) + 's';
+            star.style.opacity = 0.4 + Math.random() * 0.6;
+            starsEl.appendChild(star);
+        }
+
+        // Continuously spawn new stars
+        setInterval(createFallingStar, 100);
+
+        // Planet data with properly matched images for each planet
+        // Using NASA images-assets server (~orig.jpg verified accessible)
+        const planetData = {
+            mercury: {
+                name: '수성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA13477/PIA13477~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA19216/PIA19216~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA19420/PIA19420~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA15160/PIA15160~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA16388/PIA16388~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA15162/PIA15162~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA16853/PIA16853~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA14233/PIA14233~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA16850/PIA16850~orig.jpg',
+                    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001918/GSFC_20171208_Archive_e001918~small.jpg'
+                ]
+            },
+            venus: {
+                name: '금성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA00271/PIA00271~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00104/PIA00104~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00270/PIA00270~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00159/PIA00159~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00233/PIA00233~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00148/PIA00148~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00106/PIA00106~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00072/PIA00072~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00257/PIA00257~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00478/PIA00478~orig.jpg'
+                ]
+            },
+            earth: {
+                name: '지구',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA18033/PIA18033~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00342/PIA00342~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00122/PIA00122~small.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00114/PIA00114~small.jpg',
+                    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001861/GSFC_20171208_Archive_e001861~small.jpg',
+                    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000868/GSFC_20171208_Archive_e000868~small.jpg',
+                    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001435/GSFC_20171208_Archive_e001435~small.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00452/PIA00452~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00232/PIA00232~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA02441/PIA02441~orig.jpg'
+                ]
+            },
+            mars: {
+                name: '화성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA25705/PIA25705~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA24420/PIA24420~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA16239/PIA16239~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA14293/PIA14293~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA17944/PIA17944~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00407/PIA00407~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA19839/PIA19839~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA03154/PIA03154~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA04591/PIA04591~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA07453/PIA07453~orig.jpg'
+                ]
+            },
+            jupiter: {
+                name: '목성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA22946/PIA22946~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA21974/PIA21974~medium.jpg',
+                    'https://images-assets.nasa.gov/image/PIA21775/PIA21775~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA22335/PIA22335~medium.jpg',
+                    'https://images-assets.nasa.gov/image/PIA21973/PIA21973~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA02873/PIA02873~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00343/PIA00343~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA21972/PIA21972~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA21394/PIA21394~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA22949/PIA22949~orig.jpg'
+                ]
+            },
+            saturn: {
+                name: '토성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA12567/PIA12567~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA17172/PIA17172~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA11141/PIA11141~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA06193/PIA06193~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA18317/PIA18317~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA21046/PIA21046~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA20513/PIA20513~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA08361/PIA08361~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA14934/PIA14934~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA08329/PIA08329~orig.jpg'
+                ]
+            },
+            uranus: {
+                name: '천왕성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA18182/PIA18182~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA17306/PIA17306~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA01391/PIA01391~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00032/PIA00032~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00033/PIA00033~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00034/PIA00034~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00036/PIA00036~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00037/PIA00037~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00041/PIA00041~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00346/PIA00346~orig.jpg'
+                ]
+            },
+            neptune: {
+                name: '해왕성',
+                images: [
+                    'https://images-assets.nasa.gov/image/PIA01492/PIA01492~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00046/PIA00046~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA02210/PIA02210~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA01142/PIA01142~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA02215/PIA02215~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00053/PIA00053~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA02245/PIA02245~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA00054/PIA00054~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA02208/PIA02208~orig.jpg',
+                    'https://images-assets.nasa.gov/image/PIA01493/PIA01493~orig.jpg'
+                ]
+            }
+        };
+
+        // Large planet SVG templates for dispense view
+        const planetSVG = {
+            mercury: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-mercury" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#e8d0f8"/><stop offset="50%" style="stop-color:#9b7ab8"/><stop offset="100%" style="stop-color:#6b4a8a"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-mercury)" stroke="#4a2a6a" stroke-width="4"/>
+                <path d="M50 60 Q100 55 150 65 M45 85 Q100 80 155 90 M50 110 Q100 108 150 115 M60 135 Q100 138 140 135" stroke="#c8a0e8" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M72 30 L72 170 M100 20 L100 180 M128 30 L128 170" stroke="#c8a0e8" stroke-width="1.2" fill="none" opacity="0.4"/>
+                <circle cx="70" cy="95" r="10" fill="#7a5a9a" opacity="0.4"/><circle cx="120" cy="80" r="7" fill="#7a5a9a" opacity="0.35"/>
+                <path d="M30 25 L34 15 L38 25 L30 25Z" fill="#ffd700"/><path d="M160 20 L164 10 L168 20 L160 20Z" fill="#ffd700"/>
+                <path d="M170 155 L174 145 L178 155 L170 155Z" fill="#ffd700"/><circle cx="25" cy="150" r="6" fill="#b080e0" stroke="#6b4a8a" stroke-width="2"/>
+            </svg>`,
+            venus: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-venus" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ffe4f0"/><stop offset="40%" style="stop-color:#ffb8d4"/><stop offset="100%" style="stop-color:#ff6fa8"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-venus)" stroke="#d4408a" stroke-width="4"/>
+                <path d="M50 60 Q100 55 150 65 M45 85 Q100 80 155 90 M50 110 Q100 108 150 115 M60 135 Q100 138 140 135" stroke="#ff90c0" stroke-width="1.5" fill="none" opacity="0.6"/>
+                <path d="M72 30 L72 170 M100 20 L100 180 M128 30 L128 170" stroke="#ff90c0" stroke-width="1.2" fill="none" opacity="0.4"/>
+                <path d="M25 20 L29 10 L33 20 L25 20Z" fill="#ffd700"/><path d="M165 15 L169 5 L173 15 L165 15Z" fill="#ffd700"/>
+                <path d="M175 160 L179 150 L183 160 L175 160Z" fill="#ffd700"/>
+                <circle cx="160" cy="155" r="8" fill="#ff80b0" stroke="#d4408a" stroke-width="2"/>
+                <circle cx="30" cy="145" r="6" fill="#ffb8d4" stroke="#d4408a" stroke-width="1.5"/>
+            </svg>`,
+            earth: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-earth" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#a0e8ff"/><stop offset="40%" style="stop-color:#60b8f0"/><stop offset="100%" style="stop-color:#2070c0"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-earth)" stroke="#1a4a8a" stroke-width="4"/>
+                <path d="M60 65 Q80 55 95 70 Q88 90 68 82Z" fill="#60d890" stroke="#2a8a50" stroke-width="1.5"/>
+                <path d="M115 55 Q140 50 148 75 Q130 90 115 72Z" fill="#60d890" stroke="#2a8a50" stroke-width="1.5"/>
+                <path d="M80 110 Q105 100 120 120 Q100 140 80 130Z" fill="#60d890" stroke="#2a8a50" stroke-width="1.5"/>
+                <path d="M30 18 L34 8 L38 18 L30 18Z" fill="#ffd700"/><path d="M165 20 L169 10 L173 20 L165 20Z" fill="#ffd700"/>
+                <circle cx="20" cy="150" r="7" fill="#80d0ff" stroke="#2070c0" stroke-width="2"/>
+                <circle cx="175" cy="145" r="5" fill="#a0e8ff" stroke="#2070c0" stroke-width="1.5"/>
+            </svg>`,
+            mars: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-mars" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ffb0a0"/><stop offset="50%" style="stop-color:#ff6060"/><stop offset="100%" style="stop-color:#c02040"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-mars)" stroke="#8a1020" stroke-width="4"/>
+                <path d="M50 60 Q100 55 150 65 M45 85 Q100 80 155 90 M50 110 Q100 108 150 115 M60 135 Q100 138 140 135" stroke="#ff9080" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M72 30 L72 170 M100 20 L100 180 M128 30 L128 170" stroke="#ff9080" stroke-width="1.2" fill="none" opacity="0.4"/>
+                <circle cx="80" cy="90" r="10" fill="none" stroke="#8a1020" stroke-width="2" opacity="0.5"/>
+                <circle cx="125" cy="70" r="7" fill="none" stroke="#8a1020" stroke-width="1.5" opacity="0.4"/>
+                <path d="M25 20 L29 10 L33 20 L25 20Z" fill="#ffd700"/><path d="M170 15 L174 5 L178 15 L170 15Z" fill="#ffd700"/>
+                <circle cx="170" cy="155" r="6" fill="#ff8080" stroke="#8a1020" stroke-width="2"/>
+            </svg>`,
+            jupiter: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-jupiter" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ffe8c8"/><stop offset="50%" style="stop-color:#ffb870"/><stop offset="100%" style="stop-color:#e08030"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-jupiter)" stroke="#8a4a10" stroke-width="4"/>
+                <path d="M35 62 Q100 57 165 62" stroke="#d06020" stroke-width="5" fill="none" opacity="0.6"/>
+                <path d="M30 82 Q100 77 170 82" stroke="#e08840" stroke-width="6" fill="none" opacity="0.5"/>
+                <path d="M35 102 Q100 97 165 102" stroke="#d06020" stroke-width="4" fill="none" opacity="0.6"/>
+                <path d="M45 122 Q100 117 155 122" stroke="#e08840" stroke-width="5" fill="none" opacity="0.5"/>
+                <path d="M60 140 Q100 137 140 140" stroke="#d06020" stroke-width="4" fill="none" opacity="0.5"/>
+                <ellipse cx="120" cy="90" rx="14" ry="10" fill="#ff6040" stroke="#c03020" stroke-width="1.5"/>
+                <path d="M20 18 L24 8 L28 18 L20 18Z" fill="#ffd700"/><path d="M170 14 L174 4 L178 14 L170 14Z" fill="#ffd700"/>
+            </svg>`,
+            saturn: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-saturn" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#f8e8ff"/><stop offset="40%" style="stop-color:#d8a8f0"/><stop offset="100%" style="stop-color:#9060c0"/>
+                </linearGradient>
+                <linearGradient id="lg-ring" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#ff80b0"/><stop offset="50%" style="stop-color:#ffb8d4"/><stop offset="100%" style="stop-color:#ff80b0"/>
+                </linearGradient></defs>
+                <ellipse cx="100" cy="100" rx="88" ry="25" fill="none" stroke="url(#lg-ring)" stroke-width="6" opacity="0.4"/>
+                <path d="M100 175 C100 175, 35 128, 35 85 C35 55, 55 35, 78 35 C90 35, 100 48, 100 48 C100 48, 110 35, 122 35 C145 35, 165 55, 165 85 C165 128, 100 175, 100 175Z" fill="url(#lg-saturn)" stroke="#5a2a8a" stroke-width="4"/>
+                <path d="M55 65 Q100 60 145 68 M50 88 Q100 83 150 90 M60 110 Q100 108 140 112" stroke="#c090e0" stroke-width="1.2" fill="none" opacity="0.5"/>
+                <ellipse cx="100" cy="100" rx="88" ry="25" fill="none" stroke="url(#lg-ring)" stroke-width="6" stroke-dasharray="276 276" stroke-dashoffset="0"/>
+                <path d="M12 40 L16 30 L20 40 L12 40Z" fill="#ffd700"/><path d="M180 35 L184 25 L188 35 L180 35Z" fill="#ffd700"/>
+                <circle cx="8" cy="100" r="5" fill="#ff80b0"/><circle cx="192" cy="100" r="4" fill="#ffb8d4"/>
+            </svg>`,
+            uranus: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-uranus" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#c8fffa"/><stop offset="40%" style="stop-color:#70e8e0"/><stop offset="100%" style="stop-color:#2098a0"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-uranus)" stroke="#106070" stroke-width="4"/>
+                <path d="M50 60 Q100 55 150 65 M45 85 Q100 80 155 90 M50 110 Q100 108 150 115 M60 135 Q100 138 140 135" stroke="#40c0c0" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M72 30 L72 170 M100 20 L100 180 M128 30 L128 170" stroke="#40c0c0" stroke-width="1.2" fill="none" opacity="0.4"/>
+                <ellipse cx="100" cy="100" rx="12" ry="80" fill="none" stroke="#80ffd0" stroke-width="4" opacity="0.5" transform="rotate(15 100 100)"/>
+                <path d="M25 18 L29 8 L33 18 L25 18Z" fill="#ffd700"/><path d="M168 12 L172 2 L176 12 L168 12Z" fill="#ffd700"/>
+                <circle cx="172" cy="158" r="7" fill="#80ffe0" stroke="#2098a0" stroke-width="2"/>
+                <circle cx="22" cy="155" r="5" fill="#a0fff0" stroke="#2098a0" stroke-width="1.5"/>
+            </svg>`,
+            neptune: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-neptune" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#c0d8ff"/><stop offset="40%" style="stop-color:#6090f0"/><stop offset="100%" style="stop-color:#2040a0"/>
+                </linearGradient></defs>
+                <path d="M100 180 C100 180, 20 125, 20 78 C20 45, 45 22, 72 22 C86 22, 100 38, 100 38 C100 38, 114 22, 128 22 C155 22, 180 45, 180 78 C180 125, 100 180, 100 180Z" fill="url(#lg-neptune)" stroke="#102060" stroke-width="4"/>
+                <path d="M50 60 Q100 55 150 65 M45 85 Q100 80 155 90 M50 110 Q100 108 150 115 M60 135 Q100 138 140 135" stroke="#80a0ff" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M72 30 L72 170 M100 20 L100 180 M128 30 L128 170" stroke="#80a0ff" stroke-width="1.2" fill="none" opacity="0.4"/>
+                <ellipse cx="90" cy="90" rx="16" ry="11" fill="#4060c0" stroke="#2040a0" stroke-width="1.5" opacity="0.7"/>
+                <path d="M28 20 L32 10 L36 20 L28 20Z" fill="#ffd700"/><path d="M162 14 L166 4 L170 14 L162 14Z" fill="#ffd700"/>
+                <circle cx="20" cy="155" r="7" fill="#80b0ff" stroke="#2040a0" stroke-width="2"/>
+                <circle cx="178" cy="148" r="5" fill="#a0c0ff" stroke="#4060c0" stroke-width="1.5"/>
+                <path d="M175 165 L179 155 L183 165 L175 165Z" fill="#ffd700"/>
+            </svg>`
+        };
+
+        let currentPlanet = null;
+
+        function dispensePlanet(planet) {
+            currentPlanet = planet;
+            const data = planetData[planet];
+
+            // Hide vending machine
+            document.getElementById('vendingMachine').classList.add('hidden');
+
+            // Show dispensed planet
+            const overlay = document.getElementById('dispenseOverlay');
+            const planetEl = document.getElementById('dispensedPlanet');
+
+            planetEl.className = 'dispensed-planet';
+            planetEl.innerHTML = planetSVG[planet];
+            planetEl.onclick = startWarp;
+
+            setTimeout(() => {
+                overlay.classList.add('active');
+            }, 300);
+        }
+
+        function startWarp() {
+            const dispenseOverlay = document.getElementById('dispenseOverlay');
+            const warpOverlay = document.getElementById('warpOverlay');
+
+            dispenseOverlay.classList.remove('active');
+
+            setTimeout(() => {
+                warpOverlay.classList.add('active');
+
+                setTimeout(() => {
+                    warpOverlay.classList.remove('active');
+                    startTravel();
+                }, 1500);
+            }, 300);
+        }
+
+        function startTravel() {
+            const travelOverlay = document.getElementById('travelOverlay');
+            const container = document.getElementById('slideshowContainer');
+            const data = planetData[currentPlanet];
+
+            // Clear previous slides
+            container.innerHTML = '';
+
+            // Create slides
+            data.images.forEach((url, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.style.backgroundImage = `url(${url})`;
+                slide.style.backgroundSize = 'cover';
+                slide.style.backgroundPosition = 'center';
+                slide.dataset.index = index;
+                container.appendChild(slide);
+            });
+
+            travelOverlay.classList.add('active');
+
+            // Rapid slideshow
+            let currentSlide = 0;
+            const slides = container.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            const intervalTime = 500; // Fast sliding
+
+            slides[0].classList.add('active-slide');
+
+            const slideInterval = setInterval(() => {
+                slides[currentSlide].classList.remove('active-slide');
+                currentSlide++;
+
+                if (currentSlide >= totalSlides) {
+                    clearInterval(slideInterval);
+                    showTravelEnd();
+                    return;
+                }
+
+                slides[currentSlide].classList.add('active-slide');
+            }, intervalTime);
+        }
+
+        function showTravelEnd() {
+            document.getElementById('travelEnd').classList.add('visible');
+            setTimeout(() => {
+                document.getElementById('backBtn').classList.add('visible');
+            }, 500);
+        }
+
+        function goBack() {
+            const travelOverlay = document.getElementById('travelOverlay');
+            travelOverlay.classList.remove('active');
+            document.getElementById('travelEnd').classList.remove('visible');
+            document.getElementById('backBtn').classList.remove('visible');
+
+            setTimeout(() => {
+                document.getElementById('vendingMachine').classList.remove('hidden');
+            }, 500);
+        }
+    </script>
+</body>
+</html>
